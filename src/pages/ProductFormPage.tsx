@@ -35,11 +35,11 @@ export function ProductFormPage() {
           setNome(p.nome);
           setSku(p.sku);
           setDescricao(p.descricao || '');
-          setCategoryId(p.category_id || '');
-          setQuantity(String(p.quantity));
-          setMinimumStock(String(p.minimum_stock));
-          setUnitPrice(String(p.unit_price));
-          setActive(p.active);
+          setCategoryId(p.categoria_id || '');
+          setQuantity(String(p.quantidade));
+          setMinimumStock(String(p.estoque_minimo));
+          setUnitPrice(String(p.preco_unitario));
+          setActive(p.ativo);
         })
         .catch((err) => {
           showToast(err.message, 'error');

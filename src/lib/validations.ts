@@ -18,7 +18,7 @@ export const productSchema = z.object({
 
 export const movementSchema = z.object({
   product_id: z.string().uuid('Selecione um produto válido.'),
-  type: z.enum(['entry', 'exit']),
+  type: z.enum(['entrada', 'saida']),
   quantity: z.coerce.number().int('Deve ser um número inteiro.').positive('A quantidade deve ser maior que zero.'),
   notes: z.string().trim().max(500, 'Observação muito longa.').optional(),
 });

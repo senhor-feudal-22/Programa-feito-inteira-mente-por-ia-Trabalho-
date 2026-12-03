@@ -32,21 +32,21 @@ describe('Validations', () => {
   it('rejects zero or negative movement quantities', () => {
     const zeroQty = movementSchema.safeParse({
       product_id: '550e8400-e29b-41d4-a716-446655440000',
-      type: 'entry',
+      type: 'entrada',
       quantity: 0,
     });
     expect(zeroQty.success).toBe(false);
 
     const negativeQty = movementSchema.safeParse({
       product_id: '550e8400-e29b-41d4-a716-446655440000',
-      type: 'exit',
+      type: 'saida',
       quantity: -5,
     });
     expect(negativeQty.success).toBe(false);
 
     const valid = movementSchema.safeParse({
       product_id: '550e8400-e29b-41d4-a716-446655440000',
-      type: 'exit',
+      type: 'saida',
       quantity: 5,
       notes: 'Saída para setor TI',
     });

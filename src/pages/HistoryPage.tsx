@@ -78,8 +78,8 @@ export function HistoryPage() {
             className="input-field"
           >
             <option value="all">Todos os tipos</option>
-            <option value="entry">Somente Entradas</option>
-            <option value="exit">Somente Saídas</option>
+            <option value="entrada">Somente Entradas</option>
+            <option value="saida">Somente Saídas</option>
           </select>
 
           <input
@@ -133,16 +133,16 @@ export function HistoryPage() {
                 {movements.map((m) => (
                   <tr key={m.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 whitespace-nowrap text-slate-600">
-                      {formatDateTime(m.created_at)}
+                      {formatDateTime(m.criado_em)}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      {m.products?.nome || '—'}{' '}
+                      {m.produtos?.nome || '—'}{' '}
                       <span className="font-mono text-xs text-slate-400">
-                        ({m.products?.sku})
+                        ({m.produtos?.sku})
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {m.type === 'entry' ? (
+                      {m.tipo === 'entrada' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                           <ArrowDownCircle className="h-3.5 w-3.5" />
                           Entrada
@@ -155,13 +155,13 @@ export function HistoryPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      {m.quantity}
+                      {m.quantidade}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {m.profiles?.nome || '—'}
+                      {m.perfis?.nome || '—'}
                     </td>
                     <td className="px-4 py-3 text-slate-500">
-                      {m.notes || '—'}
+                      {m.observacoes || '—'}
                     </td>
                   </tr>
                 ))}

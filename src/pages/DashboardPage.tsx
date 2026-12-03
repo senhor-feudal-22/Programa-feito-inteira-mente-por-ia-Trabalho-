@@ -48,23 +48,23 @@ export function DashboardPage() {
 
   const metrics = useMemo(() => {
     const totalProducts = products.length;
-    const totalUnits = products.reduce((acc, p) => acc + p.quantity, 0);
+    const totalUnits = products.reduce((acc, p) => acc + p.quantidade, 0);
     const estimatedValue = products.reduce(
-      (acc, p) => acc + p.quantity * Number(p.unit_price),
+      (acc, p) => acc + p.quantidade * Number(p.preco_unitario),
       0
     );
     const lowStockCount = products.filter(
-      (p) => getStockStatus(p.quantity, p.minimum_stock) === 'low'
+      (p) => getStockStatus(p.quantidade, p.estoque_minimo) === 'low'
     ).length;
     const outOfStockCount = products.filter(
-      (p) => getStockStatus(p.quantity, p.minimum_stock) === 'out'
+      (p) => getStockStatus(p.quantidade, p.estoque_minimo) === 'out'
     ).length;
     const totalEntries = movements
-      .filter((m) => m.type === 'entry')
-      .reduce((acc, m) => acc + m.quantity, 0);
+      .filter((m) => m.tipo === 'entrada')
+      .reduce((acc, m) => acc + m.quantidade, 0);
     const totalExits = movements
-      .filter((m) => m.type === 'exit')
-      .reduce((acc, m) => acc + m.quantity, 0);
+      .filter((m) => m.tipo === 'saida')
+      .reduce((acc, m) => acc + m.quantidade, 0);
 
     return {
       totalProducts,
@@ -80,8 +80,8 @@ export function DashboardPage() {
   const alertProducts = useMemo(
     () =>
       products
-        .filter((p) => getStockStatus(p.quantity, p.minimum_stock) !== 'normal')
-        .sort((a, b) => a.quantity - b.quantity),
+        .filter((p) => getStockStatus(p.quantidade, p.estoque_minimo) !== 'normal')
+        .sort((a, b) => a.quantidade - b.quantidade),
     [products]
   );
 
@@ -89,13 +89,13 @@ export function DashboardPage() {
   const movementsByDate = useMemo(() => {
     const map = new Map<string, { date: string; entradas: number; saidas: number }>();
     movements.forEach((m) => {
-      const dateKey = new Date(m.created_at).toLocaleDateString('pt-BR', {
+      const dateKey = new Date(m.criado_em).toLocaleDateString('pt-BR', {
         day: '2-digit',
         month: '2-digit',
       });
       const current = map.get(dateKey) ?? { date: dateKey, entradas: 0, saidas: 0 };
-      if (m.type === 'entry') current.entradas += m.quantity;
-      else current.saidas += m.quantity;
+      if (m.tipo === 'entrada') current.entradas += m.quantidade;
+      else current.saidas += m.quantidade;
       map.set(dateKey, current);
     });
     return Array.from(map.values()).slice(0, 7).reverse();
@@ -105,10 +105,10 @@ export function DashboardPage() {
   const topMovedProducts = useMemo(() => {
     const map = new Map<string, { name: string; total: number }>();
     movements.forEach((m) => {
-      const name = m.products?.nome || 'Produto';
-      const current = map.get(m.product_id) ?? { name, total: 0 };
-      current.total += m.quantity;
-      map.set(m.product_id, current);
+      const name = m.produtos?.nome || 'Produto';
+      const current = map.get(m.produto_id) ?? { name, total: 0 };
+      current.total += m.quantidade;
+      map.set(m.produto_id, current);
     });
     return Array.from(map.values())
       .sort((a, b) => b.total - a.total)
@@ -119,7 +119,7 @@ export function DashboardPage() {
   const categoryDistribution = useMemo(() => {
     const map = new Map<string, number>();
     products.forEach((p) => {
-      const cat = p.categories?.nome || 'Sem Categoria';
+      const cat = p.categorias?.nome || 'Sem Categoria';
       map.set(cat, (map.get(cat) ?? 0) + 1);
     });
     return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
@@ -131,7 +131,7 @@ export function DashboardPage() {
     let low = 0;
     let out = 0;
     products.forEach((p) => {
-      const st = getStockStatus(p.quantity, p.minimum_stock);
+      const st = getStockStatus(p.quantidade, p.estoque_minimo);
       if (st === 'normal') normal++;
       else if (st === 'low') low++;
       else out++;
@@ -268,10 +268,10 @@ export function DashboardPage() {
                   <tr key={p.id} className="hover:bg-slate-50">
                     <td className="px-5 py-3 font-medium text-slate-900">{p.nome}</td>
                     <td className="px-5 py-3 text-slate-500">{p.sku}</td>
-                    <td className="px-5 py-3 font-semibold text-slate-900">{p.quantity}</td>
-                    <td className="px-5 py-3 text-slate-500">{p.minimum_stock}</td>
+                    <td className="px-5 py-3 font-semibold text-slate-900">{p.quantidade}</td>
+                    <td className="px-5 py-3 text-slate-500">{p.estoque_minimo}</td>
                     <td className="px-5 py-3">
-                      <StockBadge quantity={p.quantity} minimumStock={p.minimum_stock} />
+                      <StockBadge quantity={p.quantidade} minimumStock={p.estoque_minimo} />
                     </td>
                   </tr>
                 ))}

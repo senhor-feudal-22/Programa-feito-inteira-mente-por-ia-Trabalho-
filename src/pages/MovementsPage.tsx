@@ -12,16 +12,16 @@ interface MovementsPageProps {
   defaultType?: MovementType;
 }
 
-export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
+export function MovementsPage({ defaultType = 'entrada' }: MovementsPageProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { showToast } = useToast();
 
   const initialType: MovementType = location.pathname.includes('/saida')
-    ? 'exit'
+    ? 'saida'
     : location.pathname.includes('/entrada')
-      ? 'entry'
+      ? 'entrada'
       : defaultType;
 
   const [type, setType] = useState<MovementType>(initialType);
@@ -69,12 +69,12 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
     }
 
     if (
-      parsed.data.type === 'exit' &&
+      parsed.data.type === 'saida' &&
       selectedProduct &&
-      parsed.data.quantity > selectedProduct.quantity
+      parsed.data.quantity > selectedProduct.quantidade
     ) {
       showToast(
-        `Estoque insuficiente. Disponível: ${selectedProduct.quantity} unidade(s).`,
+        `Estoque insuficiente. Disponível: ${selectedProduct.quantidade} unidade(s).`,
         'error'
       );
       return;
@@ -88,7 +88,7 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
       });
 
       showToast(
-        parsed.data.type === 'entry'
+        parsed.data.type === 'entrada'
           ? 'Entrada registrada e estoque atualizado.'
           : 'Saída registrada e estoque atualizado.',
         'success'
@@ -126,11 +126,11 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
         <button
           type="button"
           onClick={() => {
-            setType('entry');
+            setType('entrada');
             navigate('/movimentacoes/entrada');
           }}
           className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition-all ${
-            type === 'entry'
+            type === 'entrada'
               ? 'border-success bg-success-light text-success shadow-sm'
               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
           }`}
@@ -142,11 +142,11 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
         <button
           type="button"
           onClick={() => {
-            setType('exit');
+            setType('saida');
             navigate('/movimentacoes/saida');
           }}
           className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition-all ${
-            type === 'exit'
+            type === 'saida'
               ? 'border-brand bg-brand-light text-brand shadow-sm'
               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
           }`}
@@ -177,7 +177,7 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
                 <option value="">Selecione um produto...</option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.nome} ({p.sku}) — Disponível: {p.quantity}
+                    {p.nome} ({p.sku}) — Disponível: {p.quantidade}
                   </option>
                 ))}
               </select>
@@ -190,9 +190,9 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
                 </span>{' '}
                 • Estoque atual:{' '}
                 <span className="font-semibold text-slate-900">
-                  {selectedProduct.quantity}
+                  {selectedProduct.quantidade}
                 </span>{' '}
-                • Mínimo: {selectedProduct.minimum_stock}
+                • Mínimo: {selectedProduct.estoque_minimo}
               </div>
             )}
 
@@ -241,12 +241,12 @@ export function MovementsPage({ defaultType = 'entry' }: MovementsPageProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className={type === 'entry' ? 'btn-success' : 'btn-primary'}
+                className={type === 'entrada' ? 'btn-success' : 'btn-primary'}
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {submitting
                   ? 'Registrando...'
-                  : type === 'entry'
+                  : type === 'entrada'
                     ? 'Confirmar Entrada'
                     : 'Confirmar Saída'}
               </button>

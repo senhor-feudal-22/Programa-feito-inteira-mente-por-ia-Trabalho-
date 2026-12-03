@@ -1,97 +1,97 @@
--- StockMaster Pro — Row Level Security (RLS) Policies
--- Migration: 0002_rls_policies.sql
+-- StockMaster Pro — Políticas de Segurança em Nível de Linha (RLS)
+-- Migração: 0002_rls_policies.sql
 
--- Helper function to get current user role
-CREATE OR REPLACE FUNCTION public.get_my_role()
-RETURNS user_role AS $$
-  SELECT role FROM public.profiles WHERE id = auth.uid();
+-- Função auxiliar para obter o papel do usuário atual
+CREATE OR REPLACE FUNCTION public.obter_meu_papel()
+RETURNS papel_usuario AS $$
+  SELECT papel FROM public.perfis WHERE id = auth.uid();
 $$ LANGUAGE sql STABLE SECURITY DEFINER;
 
--- Enable RLS on all tables
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.movements ENABLE ROW LEVEL SECURITY;
+-- Habilitar RLS em todas as tabelas
+ALTER TABLE public.perfis ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.categorias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.produtos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.movimentacoes ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================
--- PROFILES POLICIES
+-- POLÍTICAS DE PERFIS
 -- ==========================================
--- Users can view their own profile; Admins and Managers can view all profiles
-CREATE POLICY "profiles_select_policy" ON public.profiles
+-- Usuários podem ver o próprio perfil; Administradores e Gerentes podem ver todos os perfis
+CREATE POLICY "perfis_select_politica" ON public.perfis
   FOR SELECT TO authenticated
   USING (
     id = auth.uid()
-    OR public.get_my_role() IN ('admin', 'manager')
+    OR public.obter_meu_papel() IN ('admin', 'gerente')
   );
 
--- Only Admins can update user roles/profiles (or users can update their own name)
-CREATE POLICY "profiles_update_policy" ON public.profiles
+-- Apenas Administradores podem atualizar papéis/perfis (ou usuários podem atualizar o próprio nome)
+CREATE POLICY "perfis_update_politica" ON public.perfis
   FOR UPDATE TO authenticated
   USING (
     id = auth.uid()
-    OR public.get_my_role() = 'admin'
+    OR public.obter_meu_papel() = 'admin'
   )
   WITH CHECK (
     CASE
-      WHEN public.get_my_role() = 'admin' THEN TRUE
-      ELSE id = auth.uid() AND role = (SELECT role FROM public.profiles WHERE id = auth.uid())
+      WHEN public.obter_meu_papel() = 'admin' THEN TRUE
+      ELSE id = auth.uid() AND papel = (SELECT papel FROM public.perfis WHERE id = auth.uid())
     END
   );
 
 -- ==========================================
--- CATEGORIES POLICIES
+-- POLÍTICAS DE CATEGORIAS
 -- ==========================================
--- All authenticated users can view categories
-CREATE POLICY "categories_select_policy" ON public.categories
+-- Todos os usuários autenticados podem visualizar categorias
+CREATE POLICY "categorias_select_politica" ON public.categorias
   FOR SELECT TO authenticated
   USING (TRUE);
 
--- Admins and Stock Clerks can insert/update categories
-CREATE POLICY "categories_insert_policy" ON public.categories
+-- Administradores e Estoquistas podem inserir/atualizar categorias
+CREATE POLICY "categorias_insert_politica" ON public.categorias
   FOR INSERT TO authenticated
-  WITH CHECK (public.get_my_role() IN ('admin', 'stock_clerk'));
+  WITH CHECK (public.obter_meu_papel() IN ('admin', 'estoquista'));
 
-CREATE POLICY "categories_update_policy" ON public.categories
+CREATE POLICY "categorias_update_politica" ON public.categorias
   FOR UPDATE TO authenticated
-  USING (public.get_my_role() IN ('admin', 'stock_clerk'))
-  WITH CHECK (public.get_my_role() IN ('admin', 'stock_clerk'));
+  USING (public.obter_meu_papel() IN ('admin', 'estoquista'))
+  WITH CHECK (public.obter_meu_papel() IN ('admin', 'estoquista'));
 
-CREATE POLICY "categories_delete_policy" ON public.categories
+CREATE POLICY "categorias_delete_politica" ON public.categorias
   FOR DELETE TO authenticated
-  USING (public.get_my_role() = 'admin');
+  USING (public.obter_meu_papel() = 'admin');
 
 -- ==========================================
--- PRODUCTS POLICIES
+-- POLÍTICAS DE PRODUTOS
 -- ==========================================
--- All authenticated users can view products
-CREATE POLICY "products_select_policy" ON public.products
+-- Todos os usuários autenticados podem visualizar produtos
+CREATE POLICY "produtos_select_politica" ON public.produtos
   FOR SELECT TO authenticated
   USING (TRUE);
 
--- Admins and Stock Clerks can create products
-CREATE POLICY "products_insert_policy" ON public.products
+-- Administradores e Estoquistas podem criar produtos
+CREATE POLICY "produtos_insert_politica" ON public.produtos
   FOR INSERT TO authenticated
-  WITH CHECK (public.get_my_role() IN ('admin', 'stock_clerk'));
+  WITH CHECK (public.obter_meu_papel() IN ('admin', 'estoquista'));
 
--- Admins and Stock Clerks can update products
-CREATE POLICY "products_update_policy" ON public.products
+-- Administradores e Estoquistas podem atualizar produtos
+CREATE POLICY "produtos_update_politica" ON public.produtos
   FOR UPDATE TO authenticated
-  USING (public.get_my_role() IN ('admin', 'stock_clerk'))
-  WITH CHECK (public.get_my_role() IN ('admin', 'stock_clerk'));
+  USING (public.obter_meu_papel() IN ('admin', 'estoquista'))
+  WITH CHECK (public.obter_meu_papel() IN ('admin', 'estoquista'));
 
--- Only Admins can delete products (normally products are deactivated via active=false)
-CREATE POLICY "products_delete_policy" ON public.products
+-- Apenas Administradores podem excluir produtos (normalmente produtos são desativados via ativo=false)
+CREATE POLICY "produtos_delete_politica" ON public.produtos
   FOR DELETE TO authenticated
-  USING (public.get_my_role() = 'admin');
+  USING (public.obter_meu_papel() = 'admin');
 
 -- ==========================================
--- MOVEMENTS POLICIES
+-- POLÍTICAS DE MOVIMENTAÇÕES
 -- ==========================================
--- All authenticated users can view movements
-CREATE POLICY "movements_select_policy" ON public.movements
+-- Todos os usuários autenticados podem visualizar movimentações
+CREATE POLICY "movimentacoes_select_politica" ON public.movimentacoes
   FOR SELECT TO authenticated
   USING (TRUE);
 
--- Direct INSERT/UPDATE/DELETE on movements is blocked for regular clients;
--- Movements must be created through the transactional RPC `register_stock_movement`
--- which runs as SECURITY DEFINER and validates roles, stock, and idempotency.
+-- INSERT/UPDATE/DELETE direto em movimentações é bloqueado para clientes comuns;
+-- As movimentações devem ser criadas através da RPC transacional `registrar_movimentacao_estoque`,
+-- que executa como SECURITY DEFINER e valida papéis, estoque e idempotência.

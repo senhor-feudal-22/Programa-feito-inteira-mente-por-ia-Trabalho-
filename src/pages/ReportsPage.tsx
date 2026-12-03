@@ -29,7 +29,7 @@ export function ReportsPage() {
     if (tab === 'products' || tab === 'stock_status') {
       const list =
         tab === 'stock_status'
-          ? products.filter((p) => p.active && getStockStatus(p.quantity, p.minimum_stock) !== 'normal')
+          ? products.filter((p) => p.ativo && getStockStatus(p.quantidade, p.estoque_minimo) !== 'normal')
           : products;
 
       exportToCsv(
@@ -38,32 +38,32 @@ export function ReportsPage() {
         list.map((p) => [
           p.nome,
           p.sku,
-          p.categories?.nome || 'Sem categoria',
-          p.quantity,
-          p.minimum_stock,
-          p.unit_price,
-          p.active ? getStockStatus(p.quantity, p.minimum_stock) : 'Inativo',
+          p.categorias?.nome || 'Sem categoria',
+          p.quantidade,
+          p.estoque_minimo,
+          p.preco_unitario,
+          p.ativo ? getStockStatus(p.quantidade, p.estoque_minimo) : 'Inativo',
         ])
       );
     } else {
       const list =
         tab === 'entries'
-          ? movements.filter((m) => m.type === 'entry')
+          ? movements.filter((m) => m.tipo === 'entrada')
           : tab === 'exits'
-            ? movements.filter((m) => m.type === 'exit')
+            ? movements.filter((m) => m.tipo === 'saida')
             : movements;
 
       exportToCsv(
         `stockmaster-${tab}.csv`,
         ['Data/Hora', 'Produto', 'SKU', 'Tipo', 'Quantidade', 'Responsável', 'Observações'],
         list.map((m) => [
-          formatDateTime(m.created_at),
-          m.products?.nome || '',
-          m.products?.sku || '',
-          m.type === 'entry' ? 'Entrada' : 'Saída',
-          m.quantity,
-          m.profiles?.nome || '',
-          m.notes || '',
+          formatDateTime(m.criado_em),
+          m.produtos?.nome || '',
+          m.produtos?.sku || '',
+          m.tipo === 'entrada' ? 'Entrada' : 'Saída',
+          m.quantidade,
+          m.perfis?.nome || '',
+          m.observacoes || '',
         ])
       );
     }
@@ -80,14 +80,14 @@ export function ReportsPage() {
 
   const filteredMovements =
     tab === 'entries'
-      ? movements.filter((m) => m.type === 'entry')
+      ? movements.filter((m) => m.tipo === 'entrada')
       : tab === 'exits'
-        ? movements.filter((m) => m.type === 'exit')
+        ? movements.filter((m) => m.tipo === 'saida')
         : movements;
 
   const filteredProducts =
     tab === 'stock_status'
-      ? products.filter((p) => p.active && getStockStatus(p.quantity, p.minimum_stock) !== 'normal')
+      ? products.filter((p) => p.ativo && getStockStatus(p.quantidade, p.estoque_minimo) !== 'normal')
       : products;
 
   return (
@@ -152,10 +152,10 @@ export function ReportsPage() {
                   <tr key={p.id}>
                     <td className="px-4 py-3 font-medium text-slate-900">{p.nome}</td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600">{p.sku}</td>
-                    <td className="px-4 py-3 text-slate-600">{p.categories?.nome || '—'}</td>
-                    <td className="px-4 py-3 font-semibold">{p.quantity}</td>
-                    <td className="px-4 py-3 text-slate-500">{p.minimum_stock}</td>
-                    <td className="px-4 py-3">{formatCurrency(Number(p.unit_price))}</td>
+                    <td className="px-4 py-3 text-slate-600">{p.categorias?.nome || '—'}</td>
+                    <td className="px-4 py-3 font-semibold">{p.quantidade}</td>
+                    <td className="px-4 py-3 text-slate-500">{p.estoque_minimo}</td>
+                    <td className="px-4 py-3">{formatCurrency(Number(p.preco_unitario))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -177,12 +177,12 @@ export function ReportsPage() {
               <tbody className="divide-y divide-slate-100">
                 {filteredMovements.map((m) => (
                   <tr key={m.id}>
-                    <td className="px-4 py-3 text-slate-600">{formatDateTime(m.created_at)}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{m.products?.nome}</td>
-                    <td className="px-4 py-3">{m.type === 'entry' ? 'Entrada' : 'Saída'}</td>
-                    <td className="px-4 py-3 font-semibold">{m.quantity}</td>
-                    <td className="px-4 py-3 text-slate-600">{m.profiles?.nome}</td>
-                    <td className="px-4 py-3 text-slate-500">{m.notes || '—'}</td>
+                    <td className="px-4 py-3 text-slate-600">{formatDateTime(m.criado_em)}</td>
+                    <td className="px-4 py-3 font-medium text-slate-900">{m.produtos?.nome}</td>
+                    <td className="px-4 py-3">{m.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                    <td className="px-4 py-3 font-semibold">{m.quantidade}</td>
+                    <td className="px-4 py-3 text-slate-600">{m.perfis?.nome}</td>
+                    <td className="px-4 py-3 text-slate-500">{m.observacoes || '—'}</td>
                   </tr>
                 ))}
               </tbody>

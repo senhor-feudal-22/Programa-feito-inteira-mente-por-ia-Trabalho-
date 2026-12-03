@@ -25,24 +25,24 @@ export function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-                <Route element={<ProtectedRoute allowedRoles={['admin', 'manager']} />}>
+                <Route element={<ProtectedRoute allowedRoles={['admin', 'gerente']} />}>
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/relatorios" element={<ReportsPage />} />
                 </Route>
 
                 <Route path="/produtos" element={<ProductsPage />} />
 
-                <Route element={<ProtectedRoute allowedRoles={['admin', 'stock_clerk']} />}>
+                <Route element={<ProtectedRoute allowedRoles={['admin', 'estoquista']} />}>
                   <Route path="/produtos/novo" element={<ProductFormPage />} />
                   <Route path="/produtos/:id/editar" element={<ProductFormPage />} />
                   <Route path="/movimentacoes" element={<MovementsPage />} />
                   <Route
                     path="/movimentacoes/entrada"
-                    element={<MovementsPage defaultType="entry" />}
+                    element={<MovementsPage defaultType="entrada" />}
                   />
                   <Route
                     path="/movimentacoes/saida"
-                    element={<MovementsPage defaultType="exit" />}
+                    element={<MovementsPage defaultType="saida" />}
                   />
                 </Route>
 

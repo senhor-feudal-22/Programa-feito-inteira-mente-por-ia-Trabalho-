@@ -20,7 +20,7 @@ interface SidebarProps {
 
 export function Sidebar({ open, onClose }: SidebarProps) {
   const { profile } = useAuth();
-  const role = profile?.role;
+  const role = profile?.papel;
 
   const navItems = [
     {

@@ -5,12 +5,12 @@ import { ProductFormData } from '@/lib/validations';
 export const productsService = {
   async list(options?: { includeInactive?: boolean }) {
     let query = supabase
-      .from('products')
-      .select('*, categories(id, nome)')
+      .from('produtos')
+      .select('*, categorias(id, nome)')
       .order('nome', { ascending: true });
 
     if (!options?.includeInactive) {
-      query = query.eq('active', true);
+      query = query.eq('ativo', true);
     }
 
     const { data, error } = await query;
@@ -20,8 +20,8 @@ export const productsService = {
 
   async getById(id: string) {
     const { data, error } = await supabase
-      .from('products')
-      .select('*, categories(id, nome)')
+      .from('produtos')
+      .select('*, categorias(id, nome)')
       .eq('id', id)
       .single();
 
@@ -31,18 +31,18 @@ export const productsService = {
 
   async create(payload: ProductFormData) {
     const { data, error } = await supabase
-      .from('products')
+      .from('produtos')
       .insert({
         nome: payload.nome,
         sku: payload.sku.toUpperCase(),
         descricao: payload.descricao || null,
-        category_id: payload.category_id || null,
-        quantity: payload.quantity,
-        minimum_stock: payload.minimum_stock,
-        unit_price: payload.unit_price,
-        active: payload.active,
+        categoria_id: payload.category_id || null,
+        quantidade: payload.quantity,
+        estoque_minimo: payload.minimum_stock,
+        preco_unitario: payload.unit_price,
+        ativo: payload.active,
       })
-      .select('*, categories(id, nome)')
+      .select('*, categorias(id, nome)')
       .single();
 
     if (error) {
@@ -56,18 +56,18 @@ export const productsService = {
 
   async update(id: string, payload: Omit<ProductFormData, 'quantity'>) {
     const { data, error } = await supabase
-      .from('products')
+      .from('produtos')
       .update({
         nome: payload.nome,
         sku: payload.sku.toUpperCase(),
         descricao: payload.descricao || null,
-        category_id: payload.category_id || null,
-        minimum_stock: payload.minimum_stock,
-        unit_price: payload.unit_price,
-        active: payload.active,
+        categoria_id: payload.category_id || null,
+        estoque_minimo: payload.minimum_stock,
+        preco_unitario: payload.unit_price,
+        ativo: payload.active,
       })
       .eq('id', id)
-      .select('*, categories(id, nome)')
+      .select('*, categorias(id, nome)')
       .single();
 
     if (error) {
@@ -79,12 +79,12 @@ export const productsService = {
     return data as Product;
   },
 
-  async toggleActive(id: string, active: boolean) {
+  async toggleActive(id: string, ativo: boolean) {
     const { data, error } = await supabase
-      .from('products')
-      .update({ active })
+      .from('produtos')
+      .update({ ativo })
       .eq('id', id)
-      .select('*, categories(id, nome)')
+      .select('*, categorias(id, nome)')
       .single();
 
     if (error) throw new Error(error.message);

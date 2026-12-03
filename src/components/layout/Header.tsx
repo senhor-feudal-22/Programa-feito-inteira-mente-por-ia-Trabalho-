@@ -29,7 +29,7 @@ export function Header({ onMenuClick }: HeaderProps) {
               {profile?.nome || 'Usuário'}
             </p>
             <p className="text-xs text-slate-500">
-              {profile?.role ? ROLE_LABELS[profile.role] : 'Carregando...'}
+              {profile?.papel ? ROLE_LABELS[profile.papel] : 'Carregando...'}
             </p>
           </div>
         </div>

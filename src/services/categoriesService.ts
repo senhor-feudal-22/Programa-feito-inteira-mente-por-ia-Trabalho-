@@ -4,7 +4,7 @@ import { Category } from '@/types/database';
 export const categoriesService = {
   async list() {
     const { data, error } = await supabase
-      .from('categories')
+      .from('categorias')
       .select('*')
       .order('nome', { ascending: true });
 
@@ -14,7 +14,7 @@ export const categoriesService = {
 
   async create(nome: string, descricao?: string) {
     const { data, error } = await supabase
-      .from('categories')
+      .from('categorias')
       .insert({ nome: nome.trim(), descricao: descricao?.trim() || null })
       .select('*')
       .single();

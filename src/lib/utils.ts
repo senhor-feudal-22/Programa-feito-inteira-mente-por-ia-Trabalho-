@@ -31,21 +31,27 @@ export function formatDateTime(date: string | Date): string {
   }).format(new Date(date));
 }
 
-export function exportToCsv(filename: string, rows: Record<string, unknown>[]): void {
-  if (!rows.length) return;
-  const headers = Object.keys(rows[0]);
-  const csvContent = [
-    headers.join(','),
-    ...rows.map((row) =>
-      headers
-        .map((header) => {
-          const val = row[header] ?? '';
-          const escaped = String(val).replace(/"/g, '""');
-          return `"${escaped}"`;
-        })
-        .join(',')
-    ),
-  ].join('\n');
+export function exportToCsv(filename: string, headersOrRows: string[] | Record<string, unknown>[], maybeRows?: unknown[][]): void {
+  let csvContent = '';
+  if (Array.isArray(maybeRows) && Array.isArray(headersOrRows)) {
+    const headers = headersOrRows as string[];
+    csvContent = [
+      headers.join(','),
+      ...maybeRows.map((row) =>
+        row.map((val) => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',')
+      ),
+    ].join('\n');
+  } else {
+    const rows = headersOrRows as Record<string, unknown>[];
+    if (!rows.length) return;
+    const headers = Object.keys(rows[0]);
+    csvContent = [
+      headers.join(','),
+      ...rows.map((row) =>
+        headers.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',')
+      ),
+    ].join('\n');
+  }
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

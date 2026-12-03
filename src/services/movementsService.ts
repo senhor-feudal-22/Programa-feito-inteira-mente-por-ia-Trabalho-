@@ -9,21 +9,21 @@ export const movementsService = {
     endDate?: string;
   }) {
     let query = supabase
-      .from('movements')
-      .select('*, products(id, nome, sku), profiles(id, nome, email)')
-      .order('created_at', { ascending: false });
+      .from('movimentacoes')
+      .select('*, produtos(id, nome, sku), perfis(id, nome, email)')
+      .order('criado_em', { ascending: false });
 
     if (filters?.productId) {
-      query = query.eq('product_id', filters.productId);
+      query = query.eq('produto_id', filters.productId);
     }
     if (filters?.type && filters.type !== 'all') {
-      query = query.eq('type', filters.type);
+      query = query.eq('tipo', filters.type);
     }
     if (filters?.startDate) {
-      query = query.gte('created_at', `${filters.startDate}T00:00:00`);
+      query = query.gte('criado_em', `${filters.startDate}T00:00:00`);
     }
     if (filters?.endDate) {
-      query = query.lte('created_at', `${filters.endDate}T23:59:59`);
+      query = query.lte('criado_em', `${filters.endDate}T23:59:59`);
     }
 
     const { data, error } = await query;
@@ -38,12 +38,12 @@ export const movementsService = {
     notes?: string;
     idempotency_key: string;
   }) {
-    const { data, error } = await supabase.rpc('register_stock_movement', {
-      p_product_id: params.product_id,
-      p_type: params.type,
-      p_quantity: params.quantity,
-      p_notes: params.notes || null,
-      p_idempotency_key: params.idempotency_key,
+    const { data, error } = await supabase.rpc('registrar_movimentacao_estoque', {
+      p_produto_id: params.product_id,
+      p_tipo: params.type,
+      p_quantidade: params.quantity,
+      p_observacoes: params.notes || null,
+      p_chave_idempotencia: params.idempotency_key,
     });
 
     if (error) throw new Error(error.message);

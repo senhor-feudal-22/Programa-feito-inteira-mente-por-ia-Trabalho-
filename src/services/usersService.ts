@@ -4,7 +4,7 @@ import { Profile, UserRole } from '@/types/database';
 export const usersService = {
   async list() {
     const { data, error } = await supabase
-      .from('profiles')
+      .from('perfis')
       .select('*')
       .order('nome', { ascending: true });
 
@@ -12,10 +12,10 @@ export const usersService = {
     return (data ?? []) as Profile[];
   },
 
-  async updateRole(userId: string, role: UserRole) {
+  async updateRole(userId: string, papel: UserRole) {
     const { data, error } = await supabase
-      .from('profiles')
-      .update({ role })
+      .from('perfis')
+      .update({ papel })
       .eq('id', userId)
       .select('*')
       .single();
@@ -26,7 +26,7 @@ export const usersService = {
 
   async updateName(userId: string, nome: string) {
     const { data, error } = await supabase
-      .from('profiles')
+      .from('perfis')
       .update({ nome: nome.trim() })
       .eq('id', userId)
       .select('*')

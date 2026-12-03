@@ -1,6 +1,6 @@
-export type UserRole = 'admin' | 'manager' | 'stock_clerk' | 'employee';
+export type UserRole = 'admin' | 'gerente' | 'estoquista' | 'funcionario';
 
-export type MovementType = 'entry' | 'exit';
+export type MovementType = 'entrada' | 'saida';
 
 export type StockStatus = 'normal' | 'low' | 'out';
 
@@ -8,15 +8,15 @@ export interface Profile {
   id: string;
   nome: string;
   email: string;
-  role: UserRole;
-  created_at: string;
+  papel: UserRole;
+  criado_em: string;
 }
 
 export interface Category {
   id: string;
   nome: string;
   descricao: string | null;
-  created_at: string;
+  criado_em: string;
 }
 
 export interface Product {
@@ -24,27 +24,27 @@ export interface Product {
   nome: string;
   sku: string;
   descricao: string | null;
-  category_id: string | null;
-  quantity: number;
-  minimum_stock: number;
-  unit_price: number;
-  active: boolean;
-  created_at: string;
-  updated_at: string;
-  categories?: Pick<Category, 'id' | 'nome'> | null;
+  categoria_id: string | null;
+  quantidade: number;
+  estoque_minimo: number;
+  preco_unitario: number;
+  ativo: boolean;
+  criado_em: string;
+  atualizado_em: string;
+  categorias?: Pick<Category, 'id' | 'nome'> | null;
 }
 
 export interface Movement {
   id: string;
-  product_id: string;
-  user_id: string;
-  type: MovementType;
-  quantity: number;
-  notes: string | null;
-  idempotency_key: string | null;
-  created_at: string;
-  products?: Pick<Product, 'id' | 'nome' | 'sku'> | null;
-  profiles?: Pick<Profile, 'id' | 'nome' | 'email'> | null;
+  produto_id: string;
+  usuario_id: string;
+  tipo: MovementType;
+  quantidade: number;
+  observacoes: string | null;
+  chave_idempotencia: string | null;
+  criado_em: string;
+  produtos?: Pick<Product, 'id' | 'nome' | 'sku'> | null;
+  perfis?: Pick<Profile, 'id' | 'nome' | 'email'> | null;
 }
 
 export interface DashboardMetrics {

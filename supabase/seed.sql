@@ -1,7 +1,7 @@
--- StockMaster Pro — Initial Seed Data
--- Run this after migrations to populate default categories
+-- StockMaster Pro — Dados Iniciais (Seed)
+-- Execute após as migrações para popular categorias e produtos padrão
 
-INSERT INTO public.categories (nome, descricao)
+INSERT INTO public.categorias (nome, descricao)
 VALUES
   ('Eletrônicos', 'Computadores, periféricos e componentes eletrônicos'),
   ('Escritório', 'Suprimentos de papelaria e mobiliário corporativo'),
@@ -10,9 +10,9 @@ VALUES
   ('Embalagens', 'Caixas, fitas e materiais de expedição')
 ON CONFLICT (nome) DO NOTHING;
 
--- Initial Products
-INSERT INTO public.products (nome, sku, descricao, category_id, quantity, minimum_stock, unit_price, active)
-SELECT v.nome, v.sku, v.descricao, c.id, v.quantity, v.minimum_stock, v.unit_price, v.active
+-- Produtos Iniciais
+INSERT INTO public.produtos (nome, sku, descricao, categoria_id, quantidade, estoque_minimo, preco_unitario, ativo)
+SELECT v.nome, v.sku, v.descricao, c.id, v.quantidade, v.estoque_minimo, v.preco_unitario, v.ativo
 FROM (
   VALUES
     ('Notebook Dell Inspiron 15', 'ELE-001', 'Notebook corporativo i5 16GB RAM SSD 512GB', 'Eletrônicos', 12, 3, 4299.90, TRUE),
@@ -30,6 +30,6 @@ FROM (
     ('Caixa de Papelão 40x30x20cm', 'EMB-001', 'Caixa onda simples para envios e-commerce', 'Embalagens', 120, 30, 4.50, TRUE),
     ('Fita Adesiva Transparente 45mmx45m', 'EMB-002', 'Rolo de fita acrílica para fechamento de caixas', 'Embalagens', 45, 10, 6.90, TRUE),
     ('Plástico Bolha Bobina 1,20x50m', 'EMB-003', 'Bobina de plástico bolha para proteção de cargas', 'Embalagens', 7, 3, 98.00, TRUE)
-) AS v(nome, sku, descricao, category_name, quantity, minimum_stock, unit_price, active)
-JOIN public.categories c ON c.nome = v.category_name
+) AS v(nome, sku, descricao, nome_categoria, quantidade, estoque_minimo, preco_unitario, ativo)
+JOIN public.categorias c ON c.nome = v.nome_categoria
 ON CONFLICT (sku) DO NOTHING;

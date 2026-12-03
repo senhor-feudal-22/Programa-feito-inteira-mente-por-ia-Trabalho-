@@ -11,24 +11,24 @@ describe('RBAC Permissions', () => {
   });
 
   it('grants supervisory access to manager', () => {
-    expect(permissions.canViewDashboard('manager')).toBe(true);
-    expect(permissions.canExportReports('manager')).toBe(true);
-    expect(permissions.canManageProducts('manager')).toBe(false);
-    expect(permissions.canRegisterMovements('manager')).toBe(false);
-    expect(permissions.canManageUsers('manager')).toBe(false);
+    expect(permissions.canViewDashboard('gerente')).toBe(true);
+    expect(permissions.canExportReports('gerente')).toBe(true);
+    expect(permissions.canManageProducts('gerente')).toBe(false);
+    expect(permissions.canRegisterMovements('gerente')).toBe(false);
+    expect(permissions.canManageUsers('gerente')).toBe(false);
   });
 
   it('grants operational access to stock_clerk', () => {
-    expect(permissions.canManageProducts('stock_clerk')).toBe(false);
-    expect(permissions.canRegisterMovements('stock_clerk')).toBe(true);
-    expect(permissions.canViewDashboard('stock_clerk')).toBe(false);
-    expect(permissions.canManageUsers('stock_clerk')).toBe(false);
+    expect(permissions.canManageProducts('estoquista')).toBe(false);
+    expect(permissions.canRegisterMovements('estoquista')).toBe(true);
+    expect(permissions.canViewDashboard('estoquista')).toBe(false);
+    expect(permissions.canManageUsers('estoquista')).toBe(false);
   });
 
   it('grants read-only access to employee', () => {
-    expect(permissions.canViewMovements('employee')).toBe(true);
-    expect(permissions.canManageProducts('employee')).toBe(false);
-    expect(permissions.canRegisterMovements('employee')).toBe(false);
-    expect(permissions.canViewDashboard('employee')).toBe(false);
+    expect(permissions.canViewMovements('funcionario')).toBe(true);
+    expect(permissions.canManageProducts('funcionario')).toBe(false);
+    expect(permissions.canRegisterMovements('funcionario')).toBe(false);
+    expect(permissions.canViewDashboard('funcionario')).toBe(false);
   });
 });

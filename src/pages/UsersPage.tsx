@@ -77,11 +77,11 @@ export function UsersPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{u.email}</td>
                     <td className="px-4 py-3 text-slate-500">
-                      {formatDate(u.created_at)}
+                      {formatDate(u.criado_em)}
                     </td>
                     <td className="px-4 py-3">
                       <select
-                        value={u.role}
+                        value={u.papel}
                         disabled={u.id === currentUser?.id}
                         onChange={(e) =>
                           handleRoleChange(u.id, e.target.value as UserRole)

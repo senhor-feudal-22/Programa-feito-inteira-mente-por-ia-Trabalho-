@@ -78,7 +78,7 @@ export function SettingsPage() {
             </label>
             <input
               type="text"
-              value={profile?.role ? ROLE_LABELS[profile.role] : ''}
+              value={profile?.papel ? ROLE_LABELS[profile.papel] : ''}
               disabled
               className="input-field"
             />

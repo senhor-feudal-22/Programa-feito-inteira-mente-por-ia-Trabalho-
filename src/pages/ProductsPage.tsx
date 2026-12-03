@@ -25,7 +25,7 @@ const PAGE_SIZE = 10;
 export function ProductsPage() {
   const { profile } = useAuth();
   const { showToast } = useToast();
-  const canManage = permissions.canManageProducts(profile?.role);
+  const canManage = permissions.canManageProducts(profile?.papel);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -73,13 +73,13 @@ export function ProductsPage() {
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
-        if (statusFilter === 'active' && !p.active) return false;
-        if (statusFilter === 'inactive' && p.active) return false;
-        if (statusFilter === 'low' && getStockStatus(p.quantity, p.minimum_stock) !== 'low')
+        if (statusFilter === 'active' && !p.ativo) return false;
+        if (statusFilter === 'inactive' && p.ativo) return false;
+        if (statusFilter === 'low' && getStockStatus(p.quantidade, p.estoque_minimo) !== 'low')
           return false;
-        if (statusFilter === 'out' && getStockStatus(p.quantity, p.minimum_stock) !== 'out')
+        if (statusFilter === 'out' && getStockStatus(p.quantidade, p.estoque_minimo) !== 'out')
           return false;
-        if (categoryFilter !== 'all' && p.category_id !== categoryFilter) return false;
+        if (categoryFilter !== 'all' && p.categoria_id !== categoryFilter) return false;
         if (debouncedSearch) {
           const matchName = p.nome.toLowerCase().includes(debouncedSearch);
           const matchSku = p.sku.toLowerCase().includes(debouncedSearch);
@@ -90,8 +90,8 @@ export function ProductsPage() {
       .sort((a, b) => {
         let cmp = 0;
         if (sortField === 'nome') cmp = a.nome.localeCompare(b.nome);
-        else if (sortField === 'quantity') cmp = a.quantity - b.quantity;
-        else cmp = Number(a.unit_price) - Number(b.unit_price);
+        else if (sortField === 'quantity') cmp = a.quantidade - b.quantidade;
+        else cmp = Number(a.preco_unitario) - Number(b.preco_unitario);
         return sortAsc ? cmp : -cmp;
       });
   }, [products, statusFilter, categoryFilter, debouncedSearch, sortField, sortAsc]);
@@ -114,9 +114,9 @@ export function ProductsPage() {
     if (!confirmTarget) return;
     setToggling(true);
     try {
-      await productsService.toggleActive(confirmTarget.id, !confirmTarget.active);
+      await productsService.toggleActive(confirmTarget.id, !confirmTarget.ativo);
       showToast(
-        confirmTarget.active
+        confirmTarget.ativo
           ? 'Produto desativado com sucesso.'
           : 'Produto reativado com sucesso.',
         'success'
@@ -249,7 +249,7 @@ export function ProductsPage() {
                 {paginatedProducts.map((product) => (
                   <tr
                     key={product.id}
-                    className={`hover:bg-slate-50 ${!product.active ? 'opacity-60' : ''}`}
+                    className={`hover:bg-slate-50 ${!product.ativo ? 'opacity-60' : ''}`}
                   >
                     <td className="px-4 py-3 font-medium text-slate-900">
                       {product.nome}
@@ -258,23 +258,23 @@ export function ProductsPage() {
                       {product.sku}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {product.categories?.nome || '—'}
+                      {product.categorias?.nome || '—'}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      {product.quantity}
+                      {product.quantidade}
                     </td>
                     <td className="px-4 py-3 text-slate-700">
-                      {formatCurrency(Number(product.unit_price))}
+                      {formatCurrency(Number(product.preco_unitario))}
                     </td>
                     <td className="px-4 py-3">
-                      {!product.active ? (
+                      {!product.ativo ? (
                         <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                           Inativo
                         </span>
                       ) : (
                         <StockBadge
-                          quantity={product.quantity}
-                          minimumStock={product.minimum_stock}
+                          quantity={product.quantidade}
+                          minimumStock={product.estoque_minimo}
                         />
                       )}
                     </td>
@@ -291,11 +291,11 @@ export function ProductsPage() {
                           <button
                             onClick={() => setConfirmTarget(product)}
                             className={`rounded-lg p-1.5 hover:bg-slate-100 ${
-                              product.active
+                              product.ativo
                                 ? 'text-slate-500 hover:text-red-600'
                                 : 'text-slate-500 hover:text-success'
                             }`}
-                            title={product.active ? 'Desativar produto' : 'Reativar produto'}
+                            title={product.ativo ? 'Desativar produto' : 'Reativar produto'}
                           >
                             <Power className="h-4 w-4" />
                           </button>
@@ -342,14 +342,14 @@ export function ProductsPage() {
 
       <ConfirmDialog
         open={Boolean(confirmTarget)}
-        title={confirmTarget?.active ? 'Desativar produto' : 'Reativar produto'}
+        title={confirmTarget?.ativo ? 'Desativar produto' : 'Reativar produto'}
         description={
-          confirmTarget?.active
+          confirmTarget?.ativo
             ? `Deseja desativar "${confirmTarget.nome}"? Produtos inativos não podem receber movimentações.`
             : `Deseja reativar "${confirmTarget?.nome}"?`
         }
-        confirmLabel={confirmTarget?.active ? 'Desativar' : 'Reativar'}
-        variant={confirmTarget?.active ? 'danger' : 'primary'}
+        confirmLabel={confirmTarget?.ativo ? 'Desativar' : 'Reativar'}
+        variant={confirmTarget?.ativo ? 'danger' : 'primary'}
         loading={toggling}
         onConfirm={handleToggleActive}
         onCancel={() => setConfirmTarget(null)}

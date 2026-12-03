@@ -2,22 +2,22 @@ import { UserRole } from '@/types/database';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrador',
-  manager: 'Gerente',
-  stock_clerk: 'Estoquista',
-  employee: 'Funcionário Autorizado',
+  gerente: 'Gerente',
+  estoquista: 'Estoquista',
+  funcionario: 'Funcionário Autorizado',
 };
 
 export const permissions = {
-  canViewDashboard: (role?: UserRole) =>
-    role === 'admin' || role === 'manager',
-  canManageProducts: (role?: UserRole) =>
-    role === 'admin',
-  canRegisterMovements: (role?: UserRole) =>
-    role === 'admin' || role === 'stock_clerk',
-  canViewMovements: (role?: UserRole) =>
-    Boolean(role),
-  canExportReports: (role?: UserRole) =>
-    role === 'admin' || role === 'manager',
-  canManageUsers: (role?: UserRole) =>
-    role === 'admin',
+  canViewDashboard: (papel?: UserRole) =>
+    papel === 'admin' || papel === 'gerente',
+  canManageProducts: (papel?: UserRole) =>
+    papel === 'admin',
+  canRegisterMovements: (papel?: UserRole) =>
+    papel === 'admin' || papel === 'estoquista',
+  canViewMovements: (papel?: UserRole) =>
+    Boolean(papel),
+  canExportReports: (papel?: UserRole) =>
+    papel === 'admin' || papel === 'gerente',
+  canManageUsers: (papel?: UserRole) =>
+    papel === 'admin',
 };
