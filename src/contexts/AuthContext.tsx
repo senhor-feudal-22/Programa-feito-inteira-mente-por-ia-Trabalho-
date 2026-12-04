@@ -77,6 +77,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user) return;
 
+    const refreshCurrentProfile = () => {
+      void fetchProfile(user.id);
+    };
+    const refreshVisibleProfile = () => {
+      if (document.visibilityState === 'visible') {
+        refreshCurrentProfile();
+      }
+    };
+
     const channel = supabase
       .channel(`profile-updates-${user.id}`)
       .on(
@@ -87,13 +96,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           table: 'perfis',
           filter: `id=eq.${user.id}`,
         },
-        () => {
-          void fetchProfile(user.id);
-        }
+        refreshCurrentProfile
       )
       .subscribe();
 
+    window.addEventListener('focus', refreshCurrentProfile);
+    document.addEventListener('visibilitychange', refreshVisibleProfile);
+
     return () => {
+      window.removeEventListener('focus', refreshCurrentProfile);
+      document.removeEventListener('visibilitychange', refreshVisibleProfile);
       void supabase.removeChannel(channel);
     };
   }, [user, fetchProfile]);
