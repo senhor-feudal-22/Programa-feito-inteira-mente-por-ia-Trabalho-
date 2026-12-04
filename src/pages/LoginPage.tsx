@@ -81,8 +81,10 @@ export function LoginPage() {
               <p className="font-semibold">Configuração do Supabase pendente</p>
               <p className="mt-0.5 text-xs">
                 Defina <code>VITE_SUPABASE_URL</code> e{' '}
-                <code>VITE_SUPABASE_ANON_KEY</code> no arquivo <code>.env</code>{' '}
-                para habilitar a autenticação.
+                <code>VITE_SUPABASE_ANON_KEY</code>{' '}
+                {import.meta.env.DEV
+                  ? 'no arquivo .env e reinicie o servidor local.'
+                  : 'em Vercel > Settings > Environment Variables e faça um novo deploy.'}
               </p>
             </div>
           </div>
