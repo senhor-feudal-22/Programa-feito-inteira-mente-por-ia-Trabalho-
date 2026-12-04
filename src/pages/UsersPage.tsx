@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Shield } from 'lucide-react';
 import { usersService } from '@/services/usersService';
+import { supabase } from '@/lib/supabase';
 import { Profile, UserRole } from '@/types/database';
 import { ROLE_LABELS } from '@/lib/permissions';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,7 +14,7 @@ export function UsersPage() {
   const [users, setUsers] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
       const data = await usersService.list();
@@ -23,11 +24,28 @@ export function UsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
-    loadUsers();
-  }, []);
+    void loadUsers();
+  }, [loadUsers]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('users-page-profile-updates')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'perfis' },
+        () => {
+          void loadUsers();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [loadUsers]);
 
   const handleRoleChange = async (userId: string, newRole: UserRole) => {
     try {

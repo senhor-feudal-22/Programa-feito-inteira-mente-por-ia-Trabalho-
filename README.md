@@ -49,6 +49,7 @@ O **StockMaster Pro** centraliza o controle de produtos, movimentações de entr
 2. Execute as migrations na ordem abaixo:
    - `supabase/migrations/0001_initial_schema.sql` (tabelas, índices, triggers e função transacional `registrar_movimentacao_estoque`)
    - `supabase/migrations/0002_rls_policies.sql` (políticas de Row Level Security por perfil)
+   - `supabase/migrations/0003_profiles_realtime.sql` (sincronização em tempo real dos perfis)
 3. (Opcional) Execute `supabase/seed.sql` para popular as categorias iniciais.
 4. Em **Authentication > Users**, crie os usuários. Os perfis ficam em `public.perfis`, no campo `papel`, com os valores `admin`, `gerente`, `estoquista` ou `funcionario`. Novas contas começam como `funcionario`; para definir o primeiro administrador, atualize `papel` para `admin` no SQL Editor.
 
