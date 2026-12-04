@@ -7,11 +7,41 @@ RETURNS papel_usuario AS $$
   SELECT papel FROM public.perfis WHERE id = auth.uid();
 $$ LANGUAGE sql STABLE SECURITY DEFINER;
 
+-- Cria o perfil padrão para contas Auth existentes antes do trigger da migração 0001.
+INSERT INTO public.perfis (id, nome, email, papel)
+SELECT
+  u.id,
+  CASE
+    WHEN char_length(trim(COALESCE(u.raw_user_meta_data->>'nome', ''))) >= 2
+      THEN trim(u.raw_user_meta_data->>'nome')
+    WHEN char_length(split_part(u.email, '@', 1)) >= 2
+      THEN split_part(u.email, '@', 1)
+    ELSE 'Usuário'
+  END,
+  u.email,
+  'funcionario'::papel_usuario
+FROM auth.users AS u
+WHERE u.email IS NOT NULL
+ON CONFLICT (id) DO NOTHING;
+
 -- Habilitar RLS em todas as tabelas
 ALTER TABLE public.perfis ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categorias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.produtos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.movimentacoes ENABLE ROW LEVEL SECURITY;
+
+-- Permite reaplicar esta migração sem falhar quando as políticas já existem.
+DROP POLICY IF EXISTS "perfis_select_politica" ON public.perfis;
+DROP POLICY IF EXISTS "perfis_update_politica" ON public.perfis;
+DROP POLICY IF EXISTS "categorias_select_politica" ON public.categorias;
+DROP POLICY IF EXISTS "categorias_insert_politica" ON public.categorias;
+DROP POLICY IF EXISTS "categorias_update_politica" ON public.categorias;
+DROP POLICY IF EXISTS "categorias_delete_politica" ON public.categorias;
+DROP POLICY IF EXISTS "produtos_select_politica" ON public.produtos;
+DROP POLICY IF EXISTS "produtos_insert_politica" ON public.produtos;
+DROP POLICY IF EXISTS "produtos_update_politica" ON public.produtos;
+DROP POLICY IF EXISTS "produtos_delete_politica" ON public.produtos;
+DROP POLICY IF EXISTS "movimentacoes_select_politica" ON public.movimentacoes;
 
 -- ==========================================
 -- POLÍTICAS DE PERFIS
