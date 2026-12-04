@@ -4,6 +4,7 @@ import { loginSchema, movementSchema, productSchema } from '@/lib/validations';
 describe('Validations', () => {
   it('validates login credentials', () => {
     expect(loginSchema.safeParse({ email: 'user@empresa.com', password: 'secret123' }).success).toBe(true);
+    expect(loginSchema.safeParse({ email: ' user@empresa.com ', password: 'secret123' }).success).toBe(true);
     expect(loginSchema.safeParse({ email: 'invalid-email', password: '123' }).success).toBe(false);
   });
 

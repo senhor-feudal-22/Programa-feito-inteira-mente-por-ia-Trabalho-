@@ -5,6 +5,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { loginSchema } from '@/lib/validations';
 
+function getSignInErrorMessage(error: Error & { code?: string }) {
+  if (error.code === 'invalid_credentials') {
+    return 'E-mail ou senha inválidos. Verifique suas credenciais.';
+  }
+  if (error.code === 'email_not_confirmed') {
+    return 'Confirme seu e-mail no Supabase antes de entrar.';
+  }
+  if (error.name === 'AuthRetryableFetchError') {
+    return 'Não foi possível conectar ao Supabase. Verifique sua conexão e a configuração do projeto.';
+  }
+  return error.message || 'Não foi possível concluir o login. Tente novamente.';
+}
+
 export function LoginPage() {
   const { user, signIn } = useAuth();
   const [email, setEmail] = useState('');
@@ -27,11 +40,22 @@ export function LoginPage() {
     }
 
     setSubmitting(true);
-    const { error: authError } = await signIn(parsed.data.email, parsed.data.password);
-    setSubmitting(false);
-
-    if (authError) {
-      setError('E-mail ou senha inválidos. Verifique suas credenciais.');
+    try {
+      const { error: authError } = await signIn(
+        parsed.data.email,
+        parsed.data.password
+      );
+      if (authError) {
+        setError(getSignInErrorMessage(authError));
+      }
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? getSignInErrorMessage(error)
+          : 'Não foi possível concluir o login. Tente novamente.'
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -116,10 +140,14 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !isSupabaseConfigured}
               className="btn-primary w-full py-2.5"
             >
-              {submitting ? 'Entrando...' : 'Entrar no Sistema'}
+              {submitting
+                ? 'Entrando...'
+                : isSupabaseConfigured
+                  ? 'Entrar no Sistema'
+                  : 'Autenticação indisponível'}
             </button>
           </form>
         </div>
