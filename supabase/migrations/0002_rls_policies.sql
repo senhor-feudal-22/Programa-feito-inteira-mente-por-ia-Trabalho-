@@ -30,6 +30,21 @@ ALTER TABLE public.categorias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.produtos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.movimentacoes ENABLE ROW LEVEL SECURITY;
 
+-- Conceder privilégios à API autenticada; as policies RLS abaixo limitam as linhas.
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT USAGE ON TYPE public.papel_usuario, public.tipo_movimentacao TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.perfis TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.categorias, public.produtos TO authenticated;
+GRANT SELECT ON TABLE public.movimentacoes TO authenticated;
+GRANT EXECUTE ON FUNCTION public.obter_meu_papel() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.registrar_movimentacao_estoque(
+  UUID,
+  public.tipo_movimentacao,
+  INTEGER,
+  TEXT,
+  TEXT
+) TO authenticated;
+
 -- Permite reaplicar esta migração sem falhar quando as políticas já existem.
 DROP POLICY IF EXISTS "perfis_select_politica" ON public.perfis;
 DROP POLICY IF EXISTS "perfis_update_politica" ON public.perfis;

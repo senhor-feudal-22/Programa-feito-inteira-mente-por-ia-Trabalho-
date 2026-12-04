@@ -19,7 +19,7 @@ describe('RBAC Permissions', () => {
   });
 
   it('grants operational access to stock_clerk', () => {
-    expect(permissions.canManageProducts('estoquista')).toBe(false);
+    expect(permissions.canManageProducts('estoquista')).toBe(true);
     expect(permissions.canRegisterMovements('estoquista')).toBe(true);
     expect(permissions.canViewDashboard('estoquista')).toBe(false);
     expect(permissions.canManageUsers('estoquista')).toBe(false);

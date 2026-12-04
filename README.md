@@ -47,17 +47,17 @@ O **StockMaster Pro** centraliza o controle de produtos, movimentações de entr
 
 1. Acesse o **SQL Editor** no painel do seu projeto Supabase.
 2. Execute as migrations na ordem abaixo:
-   - `supabase/migrations/0001_initial_schema.sql` (tabelas, índices, triggers e função transacional `register_stock_movement`)
+   - `supabase/migrations/0001_initial_schema.sql` (tabelas, índices, triggers e função transacional `registrar_movimentacao_estoque`)
    - `supabase/migrations/0002_rls_policies.sql` (políticas de Row Level Security por perfil)
 3. (Opcional) Execute `supabase/seed.sql` para popular as categorias iniciais.
-4. Em **Authentication > Users**, crie os usuários e defina o campo `role` na tabela `profiles` (`admin`, `manager`, `stock_clerk`, `employee`).
+4. Em **Authentication > Users**, crie os usuários. Os perfis ficam em `public.perfis`, no campo `papel`, com os valores `admin`, `gerente`, `estoquista` ou `funcionario`. Novas contas começam como `funcionario`; para definir o primeiro administrador, atualize `papel` para `admin` no SQL Editor.
 
 ## Funcionalidades e Perfis de Acesso
 
 - **Administrador (`admin`):** Acesso completo, incluindo gerenciamento de usuários e permissões.
-- **Gerente (`manager`):** Dashboard, consulta de produtos, histórico de movimentações e exportação de relatórios.
-- **Estoquista (`stock_clerk`):** Cadastro/edição de produtos e registro de entradas e saídas.
-- **Funcionário Autorizado (`employee`):** Consulta de produtos e histórico de movimentações.
+- **Gerente (`gerente`):** Dashboard, consulta de produtos, histórico de movimentações e exportação de relatórios.
+- **Estoquista (`estoquista`):** Cadastro/edição de produtos e registro de entradas e saídas.
+- **Funcionário Autorizado (`funcionario`):** Consulta de produtos e histórico de movimentações.
 
 ## Testes
 

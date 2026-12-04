@@ -24,7 +24,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && profile && !allowedRoles.includes(profile.papel)) {
+  if (allowedRoles && (!profile || !allowedRoles.includes(profile.papel))) {
     return <Navigate to="/produtos" replace />;
   }
 
